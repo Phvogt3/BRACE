@@ -20,3 +20,5 @@ Desktop.ini
 *.swo
 *~
 .cache
+Datasets/*.csv
+Datasets/LendingClub.csv.zip
