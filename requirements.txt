@@ -1,0 +1,21 @@
+# Python 3.12 is recommended. PyTorch does not support Python 3.15 yet.
+# Setup:  conda create -n brace python=3.12 -y  then  conda activate brace  then  pip install -r requirements.txt
+
+# Data loading and cleaning (L2 data wrangling)
+numpy
+pandas
+
+# z score outlier rule (L2 slide 32)
+scipy
+
+# train_test_split, StandardScaler, metrics such as ROC AUC (L3, HW4)
+scikit-learn
+
+# DNN models and the BRACE search with autograd (L5)
+torch
+
+# Figures for the report and slides
+matplotlib
+
+# Running the notebooks in PyCharm or the browser
+jupyter
