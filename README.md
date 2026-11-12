@@ -21,7 +21,7 @@ The main question: does demanding agreement from several model copies make the a
    pip install -r requirements.txt
    ```
 3. In PyCharm, set the interpreter to the brace environment (Settings, Project, Python Interpreter, Add Local Interpreter, Select existing, then the path printed by `which python` while brace is active).
-4. Run the notebooks in the `notebooks` folder in order.
+4. Run the notebooks in the `notebooks` folder in order. `03_models.ipynb` trains 94 models and takes about 10 to 30 minutes depending on the computer. It must be run once before `04_recourse.ipynb`, because the trained models are not stored on GitHub.
 
 ## Notebooks
 
@@ -29,8 +29,8 @@ The main question: does demanding agreement from several model copies make the a
 |---|---|---|
 | 01_data.ipynb | Loads and cleans HELOC, Give Me Some Credit, and Lending Club | Done |
 | 02_synthetic.ipynb | Builds the synthetic dataset from Lending Club statistics and a known approval rule | Done |
-| 03_models.ipynb | DNN training, bootstrap ensemble, and retrained future models | Next |
-| 04_recourse.ipynb | BRACE and the baselines (Wachter, DiCE, Growing Spheres) | Planned |
+| 03_models.ipynb | DNN training, bootstrap ensemble, and retrained future models | Done |
+| 04_recourse.ipynb | BRACE and the baselines (Wachter, DiCE, Growing Spheres) | Next |
 | 05_experiments.ipynb | Main results, ablation, and sensitivity analysis | Planned |
 | 06_figures.ipynb | Tables and figures for the report and slides | Planned |
 
@@ -43,6 +43,8 @@ Each notebook starts with a summary cell, and every code cell has comments expla
 | notebooks/ | The project notebooks, run in order |
 | data/clean/ | Cleaned datasets used by every notebook (tracked) |
 | data/raw/ | Original downloads, only needed to rerun 01_data (not tracked) |
+| models/ | Trained model weights, splits, and scalers written by 03_models (not tracked, rerun 03 to create) |
+| results/ | Small result tables and figures for the report and slides (tracked) |
 | Docs/ | The submitted proposal (PDF) and its text (Proposal.md) |
 | requirements.txt | Python packages for the brace environment |
 
@@ -112,12 +114,38 @@ Every file uses the same label convention: `y = 1` means a good risk (approve) a
 
 Known limitation to state in the report: the count features have a smaller spread than in Lending Club because a Poisson's spread is fixed by its mean.
 
+### Models (03_models)
+| Decision | Reason | Effect |
+|---|---|---|
+| DNN built like the L5 ANN class: two ReLU hidden layers, sigmoid output, BCELoss, SGD | Matches the course code, and a DNN gives BRACE a model whose gradients autograd can follow | One class, `ANN`, for every model |
+| Added a `score()` method that returns the value before the sigmoid | The BRACE hinge loss works on this raw score, like the SVM hinge loss on w transpose x plus b | A score above 0 means approved |
+| Random oversampling of the smaller class, training data only | Without it, a GMSC model can approve nearly everyone and still look accurate | Balanced classes for every model, real class mix in the test set |
+| One StandardScaler per dataset, fit on the deployed training data | Every model reads the same z scores, so the BRACE search box means the same thing for all of them | Future models reuse it too |
+| Tuning grid: learning rate 0.1 or 0.01, layers (16, 8) or (32, 16), scored by validation ROC AUC | Keeps tuning at course level and never touches the test set | Chosen settings in `models/model_config.csv` |
+| Lending Club deployed model uses 2012 and 2013 loans only | Leaves 2014 and 2015 as real future data | issue_year is dropped from the features (18 features) |
+| 10 bootstrap copies, `train.sample(frac=1, replace=True)` | The BRACE ensemble (bagging) | 04 and 05 can use the first 1, 3, 5, or 10 for the sensitivity analysis |
+| 5 future models per retraining scenario | Five runs for the 95% t confidence intervals | resample for all, plus added_data (HELOC, GMSC), later_years (Lending Club), shift_small, medium, large (synthetic) |
+
+Deployed model results on the test set:
+
+| Dataset | ROC AUC | Accuracy | Approval rate | Rejected applicants |
+|---|---|---|---|---|
+| HELOC | 0.797 | 0.723 | 45.2% | 1,082 |
+| GMSC | 0.853 | 0.777 | 74.0% | 6,082 |
+| Lending Club | 0.655 | 0.615 | 57.8% | 4,224 |
+| Synthetic | 0.773 | 0.700 | 63.1% | 3,690 |
+
+Numbers can shift slightly in the third decimal on a different computer. The tables in `results/` hold the values from the latest run.
+
 ## Key numbers for the slides
 
 1. Lending Club starts with 2.26 million loans, and the project uses 100,000 finished individual loans from 2012 to 2015.
 2. Give Me Some Credit has only 6.9% defaults after cleaning, the hardest case for class imbalance.
 3. The synthetic true rule ranks borrowers with an AUC of 0.77, close to real credit models.
 4. The year 2 shifts change each applicant's true default probability by 2.4, 5.8, and 11.1 percentage points on average (small, medium, large).
+5. Retraining changes decisions: 3% to 17% of test applicants get a different answer from a retrained model, and 1% to 8% go from approved to rejected.
+6. On the synthetic data, changed decisions grow with the shift: 3.7% (resample), 6.5% (small), 11.6% (medium), 16.6% (large).
+7. At least one of the 10 bootstrap copies disagrees with the deployed model on 11% (GMSC) to 29% (Lending Club) of applicants, which shows how unreliable a single model's answer is near the approval line.
 
 ## Course methods used so far
 
@@ -132,3 +160,8 @@ Known limitation to state in the report: the count features have a smaller sprea
 | Standardization (x minus mean, divided by standard deviation) | Grad ML L2 |
 | Bootstrap resamples and bagging to reduce variance | Big Data ensemble learning notes |
 | Constants at the top, simple loops | Big Data HW1 and HW2 style |
+| ANN class (nn.Module, nn.Linear, ReLU, sigmoid), BCELoss, SGD, the training loop | Grad ML L5 and HW4 |
+| Dataset and DataLoader mini batches | Grad ML HW4 |
+| train_test_split and StandardScaler (fit on train, transform on test) | Grad ML L3 and HW4 |
+| Accuracy, precision, recall, F1, ROC AUC, confusion matrix | Grad ML L3 and HW4 |
+| Hinge loss idea behind score() | Grad ML L4 SVM |
