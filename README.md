@@ -32,7 +32,7 @@ The main question: does demanding agreement from several model copies make the a
 | 03_models.ipynb | DNN training, bootstrap ensemble, and retrained future models | Done |
 | 04_recourse.ipynb | BRACE and the baselines (Wachter, DiCE, Growing Spheres) | Done |
 | 05_experiments.ipynb | Main results, ablation, and sensitivity analysis | Done |
-| 06_figures.ipynb | Tables and figures for the report and slides | Next |
+| 06_figures.ipynb | Tables and figures for the report and slides | Done |
 
 Each notebook starts with a summary cell, and every code cell has comments explaining what it does and why.
 
@@ -45,6 +45,8 @@ Each notebook starts with a summary cell, and every code cell has comments expla
 | data/raw/ | Original downloads, only needed to rerun 01_data (not tracked) |
 | models/ | Trained model weights, splits, and scalers written by 03_models (not tracked, rerun 03 to create) |
 | results/ | Small result tables and figures for the report and slides (tracked) |
+| results/figures/ | The eight report and slide figures from 06_figures (PNG, 200 dpi) |
+| results/06_tables.md | The main tables in Markdown, ready to paste into the report |
 | Docs/ | The submitted proposal (PDF) and its text (Proposal.md) |
 | requirements.txt | Python packages for the brace environment |
 
@@ -168,6 +170,20 @@ Results:
 | H3: BRACE's lead is smaller under new data than under resample | Not supported |
 
 Overall success under new data (BRACE vs Wachter vs DiCE): HELOC 0.90 vs 0.40 vs 0.51, GMSC 0.54 vs 0.41 vs 0.48, Lending Club 1.00 vs 0.52 vs 0.62, Synthetic medium shift 0.99 vs 0.66 vs 0.75. The last cell of 05 explains every finding in plain language for the report.
+
+### Figures (06_figures)
+| File | What it shows | Use |
+|---|---|---|
+| fig1_motivation.png | Decisions that change after retraining | Introduction |
+| fig2_overall_success.png | Overall success after retraining, BRACE vs baselines | Main result |
+| fig3_validity.png | Recommendations still approved after retraining | Main result |
+| fig4_cost_tradeoff.png | Cost against validity for each method | Price of robustness |
+| fig5_ablation.png | The 2 by 2 ablation | Ablation |
+| fig6_sensitivity.png | Effect of B and of the margin | Sensitivity |
+| fig7_shift_size.png | Validity as the synthetic rule shifts | Sensitivity |
+| fig8_true_risk.png | True default risk after following the advice | Synthetic check |
+
+BRACE is blue in every figure. The colors were checked for color blind separation.
 
 ## Key numbers for the slides
 
