@@ -30,9 +30,9 @@ The main question: does demanding agreement from several model copies make the a
 | 01_data.ipynb | Loads and cleans HELOC, Give Me Some Credit, and Lending Club | Done |
 | 02_synthetic.ipynb | Builds the synthetic dataset from Lending Club statistics and a known approval rule | Done |
 | 03_models.ipynb | DNN training, bootstrap ensemble, and retrained future models | Done |
-| 04_recourse.ipynb | BRACE and the baselines (Wachter, DiCE, Growing Spheres) | Next |
-| 05_experiments.ipynb | Main results, ablation, and sensitivity analysis | Planned |
-| 06_figures.ipynb | Tables and figures for the report and slides | Planned |
+| 04_recourse.ipynb | BRACE and the baselines (Wachter, DiCE, Growing Spheres) | Done |
+| 05_experiments.ipynb | Main results, ablation, and sensitivity analysis | Done |
+| 06_figures.ipynb | Tables and figures for the report and slides | Next |
 
 Each notebook starts with a summary cell, and every code cell has comments explaining what it does and why.
 
@@ -137,6 +137,38 @@ Deployed model results on the test set:
 
 Numbers can shift slightly in the third decimal on a different computer. The tables in `results/` hold the values from the latest run.
 
+### Recourse (04_recourse)
+| Decision | Reason | Effect |
+|---|---|---|
+| Feasibility rule for every feature: fixed, both, up, down, months, years | Advice must be something an applicant can do within 12 months, and past history cannot change | Table in `results/04_feasibility_rules.csv` |
+| Changeable features move within z of plus or minus 3, clipped to the training range | Keeps advice within what real applicants look like | A box per applicant, enforced by projection after every Adam step |
+| One search function for BRACE, Wachter, and the ablations | Only the set of models and the margin differ, so the comparison is clean | wachter, margin_only, ensemble_only, brace, plus B and margin variants |
+| Hinge loss summed over models, not averaged | With an average, the last models that still rejected barely pulled and the search stalled | Ensemble coverage on HELOC rose from 4% to 88% |
+| Greedy cleanup after the search | Adam nudges every feature a little, so changes that do not lower the loss are undone | Sparser advice without losing the margin |
+| Growing Spheres written by hand, DiCE from dice-ml with the same boxes | Baselines follow the same rules as BRACE | DiCE uses the binary sparsity option (13 s to 0.3 s per applicant) |
+| 300 rejected test applicants per dataset | Same people for every method | `results/recourse/<dataset>_applicants.csv` |
+
+Before retraining, BRACE asks for larger changes than Wachter (2 to 5 times the cost) and covers fewer GMSC applicants (54% vs 69%), because all 11 models must approve. The payoff is measured in 05.
+
+### Experiments (05_experiments)
+| Decision | Reason |
+|---|---|
+| Overall success as the primary metric | Counts both failing to help someone and giving advice that breaks, as in the proposal |
+| Validity among found recommendations reported separately | Isolates how durable the advice is |
+| 95% t intervals over the 5 future models, paired differences for comparisons | Both methods face the same retrained models, so pairing removes model to model noise |
+| Matched cost test: brace_m0.5 vs margin_only | Their average costs are about equal, so any gain comes from the ensemble, not from bigger changes |
+| True default probability on the synthetic data | Checks that the advice makes applicants safer, not just that it fools the models |
+
+Results:
+
+| Hypothesis | Result |
+|---|---|
+| H1: BRACE beats Wachter and DiCE on overall success under new data | Holds on all 4 datasets |
+| H2: the ensemble helps at matched cost | Holds on HELOC only (1 of 4) |
+| H3: BRACE's lead is smaller under new data than under resample | Not supported |
+
+Overall success under new data (BRACE vs Wachter vs DiCE): HELOC 0.90 vs 0.40 vs 0.51, GMSC 0.54 vs 0.41 vs 0.48, Lending Club 1.00 vs 0.52 vs 0.62, Synthetic medium shift 0.99 vs 0.66 vs 0.75. The last cell of 05 explains every finding in plain language for the report.
+
 ## Key numbers for the slides
 
 1. Lending Club starts with 2.26 million loans, and the project uses 100,000 finished individual loans from 2012 to 2015.
@@ -146,6 +178,11 @@ Numbers can shift slightly in the third decimal on a different computer. The tab
 5. Retraining changes decisions: 3% to 17% of test applicants get a different answer from a retrained model, and 1% to 8% go from approved to rejected.
 6. On the synthetic data, changed decisions grow with the shift: 3.7% (resample), 6.5% (small), 11.6% (medium), 16.6% (large).
 7. At least one of the 10 bootstrap copies disagrees with the deployed model on 11% (GMSC) to 29% (Lending Club) of applicants, which shows how unreliable a single model's answer is near the approval line.
+8. After retraining, 99% to 100% of BRACE's recommendations are still approved, against 43% to 69% for Wachter and 58% to 76% for DiCE.
+9. BRACE beats Wachter and DiCE on overall success on all four datasets.
+10. The price: BRACE asks for changes 2.4 to 5 times larger than Wachter's, and it helps fewer GMSC applicants (54% vs 69%).
+11. On the synthetic data, following BRACE's advice lowers the true chance of default from 34% to 6%, against 19% for Wachter.
+12. Three bootstrap copies and a margin of 0.5 to 1 give most of the benefit.
 
 ## Course methods used so far
 
@@ -165,3 +202,7 @@ Numbers can shift slightly in the third decimal on a different computer. The tab
 | train_test_split and StandardScaler (fit on train, transform on test) | Grad ML L3 and HW4 |
 | Accuracy, precision, recall, F1, ROC AUC, confusion matrix | Grad ML L3 and HW4 |
 | Hinge loss idea behind score() | Grad ML L4 SVM |
+| Hinge loss with a margin, summed over models | Grad ML L4 SVM |
+| Gradient descent with Adam and autograd | Grad ML L5 |
+| 95% t confidence intervals, paired differences | Grad ML L1 parameter estimation |
+| k nearest neighbors distance (plausibility) | Summer ML course |

@@ -14,6 +14,9 @@ scikit-learn
 # DNN models and the BRACE search with autograd (L5)
 torch
 
+# DiCE counterfactual baseline (04_recourse)
+dice-ml
+
 # Figures for the report and slides
 matplotlib
 

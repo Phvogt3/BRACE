@@ -1,0 +1,17 @@
+hypothesis,dataset,comparison,scenario,difference,holds
+H1,heloc,brace minus wachter,added_data,+0.499 ± 0.151,True
+H1,heloc,brace minus dice,added_data,+0.385 ± 0.148,True
+H2,heloc,brace_m0.5 minus margin_only (validity),added_data,+0.172 ± 0.068,True
+H3,heloc,gap on resample minus gap on new data,added_data,-0.080 ± 0.205,False
+H1,gmsc,brace minus wachter,added_data,+0.129 ± 0.032,True
+H1,gmsc,brace minus dice,added_data,+0.061 ± 0.042,True
+H2,gmsc,brace_m0.5 minus margin_only (validity),added_data,+0.062 ± 0.072,False
+H3,gmsc,gap on resample minus gap on new data,added_data,+0.011 ± 0.075,False
+H1,lc,brace minus wachter,later_years,+0.478 ± 0.051,True
+H1,lc,brace minus dice,later_years,+0.381 ± 0.047,True
+H2,lc,brace_m0.5 minus margin_only (validity),later_years,+0.014 ± 0.018,False
+H3,lc,gap on resample minus gap on new data,later_years,+0.070 ± 0.135,False
+H1,synth,brace minus wachter,shift_medium,+0.337 ± 0.013,True
+H1,synth,brace minus dice,shift_medium,+0.241 ± 0.004,True
+H2,synth,brace_m0.5 minus margin_only (validity),shift_medium,-0.019 ± 0.009,False
+H3,synth,gap on resample minus gap on new data,shift_medium,+0.323 ± 0.073,True

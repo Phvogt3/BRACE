@@ -1,0 +1,11 @@
+dataset,scenario,cost margin_only,cost brace_m0.5,validity difference,validity ensemble wins,overall_success difference,overall_success ensemble wins
+heloc,resample,7.282183555568484,7.594507168022172,+0.140 ± 0.062,True,+0.094 ± 0.057,True
+heloc,added_data,7.282183555568484,7.594507168022172,+0.172 ± 0.068,True,+0.123 ± 0.063,True
+gmsc,resample,3.0376153210441976,2.432345485085156,+0.089 ± 0.056,True,-0.085 ± 0.039,False
+gmsc,added_data,3.0376153210441976,2.432345485085156,+0.062 ± 0.072,False,-0.103 ± 0.052,False
+lc,resample,5.373607531501998,4.9936911754235425,+0.003 ± 0.007,False,+0.016 ± 0.007,True
+lc,later_years,5.373607531501998,4.9936911754235425,+0.014 ± 0.018,False,+0.027 ± 0.018,True
+synth,resample,3.2602936015985273,3.157756950678952,+0.000 ± 0.000,False,+0.000 ± 0.000,False
+synth,shift_small,3.2602936015985273,3.157756950678952,-0.003 ± 0.003,False,-0.003 ± 0.003,False
+synth,shift_medium,3.2602936015985273,3.157756950678952,-0.019 ± 0.009,False,-0.019 ± 0.009,False
+synth,shift_large,3.2602936015985273,3.157756950678952,-0.039 ± 0.005,False,-0.039 ± 0.005,False
