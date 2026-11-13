@@ -64,9 +64,9 @@ The cleaned datasets are already in `data/clean`, so nobody needs the raw files 
 
 ### Cleaned datasets
 
-Every file uses the same label convention: `y = 1` means a good risk (approve) and `y = 0` means a bad risk (reject).
+Every file uses the same label convention: `y = 1` means the loan did not default (a good risk) and `y = 0` means it defaulted. The data records loan outcomes, not bank decisions, so "approved" and "rejected" in this project always mean decisions made by our own models (simulated approvals).
 
-| File | Rows | Approval rate | Features | Why it is in the project |
+| File | Rows | Nondefault rate | Features | Why it is in the project |
 |---|---|---|---|---|
 | heloc_clean.csv | 9,870 | 48.0% | 23 | Built by FICO for explainable credit decisions, so it is the core benchmark |
 | gmsc_clean.csv | 117,099 | 93.1% | 10 | Large and heavily imbalanced (6.9% defaults) |
@@ -130,7 +130,7 @@ Known limitation to state in the report: the count features have a smaller sprea
 
 Deployed model results on the test set:
 
-| Dataset | ROC AUC | Accuracy | Approval rate | Rejected applicants |
+| Dataset | ROC AUC | Accuracy | Simulated approval rate | Rejected applicants |
 |---|---|---|---|---|
 | HELOC | 0.797 | 0.723 | 45.2% | 1,082 |
 | GMSC | 0.853 | 0.777 | 74.0% | 6,082 |
@@ -144,13 +144,17 @@ Numbers can shift slightly in the third decimal on a different computer. The tab
 |---|---|---|
 | Feasibility rule for every feature: fixed, both, up, down, months, years | Advice must be something an applicant can do within 12 months, and past history cannot change | Table in `results/04_feasibility_rules.csv` |
 | Changeable features move within z of plus or minus 3, clipped to the training range | Keeps advice within what real applicants look like | A box per applicant, enforced by projection after every Adam step |
-| One search function for BRACE, Wachter, and the ablations | Only the set of models and the margin differ, so the comparison is clean | wachter, margin_only, ensemble_only, brace, plus B and margin variants |
-| Hinge loss summed over models, not averaged | With an average, the last models that still rejected barely pulled and the search stalled | Ensemble coverage on HELOC rose from 4% to 88% |
-| Greedy cleanup after the search | Adam nudges every feature a little, so changes that do not lower the loss are undone | Sparser advice without losing the margin |
-| Growing Spheres written by hand, DiCE from dice-ml with the same boxes | Baselines follow the same rules as BRACE | DiCE uses the binary sparsity option (13 s to 0.3 s per applicant) |
+| Cross feature links (level, growth, window) | Per feature boxes allowed impossible profiles, such as more inquiries excluding the last 7 days than total inquiries, or new satisfactory trades without new total trades | Applied inside the search and again at the end, for every method |
+| Count features rounded to whole numbers, away from the current value, then checked again | Advice like 1.6 inquiries is not actionable | `results/04_feasibility_check.csv` shows 0 fractional counts, 0 broken links, 0 values outside the box |
+| One search function for BRACE, the Wachter-style baseline, and the ablations | The set of models and the margin define each method | wachter (Wachter-style: single model, zero margin, not a full reproduction of Wachter et al.), margin_only, ensemble_only, brace, plus B and margin variants |
+| Cost weight lam tuned per method on 200 dev applicants from the training split | Gives every method the same tuning rule and keeps the test applicants out of tuning | Rule: largest lam whose dev coverage is within 2 points of the best; table in `results/04_lambda_tuning.csv` |
+| Hinge loss averaged over models | An earlier summed version silently gave ensembles a weaker cost penalty; averaging plus per method lam tuning fixes that | Same tuning rule for every method |
+| Soft margin | The margin is a penalty in the loss; acceptance only needs every score above 0 | The 04 summary reports min_score and the share reaching the full margin |
+| Greedy cleanup after the search | Adam nudges every feature a little, so changes that do not lower the loss are undone | A change is only undone if no model drops below the margin (or below the buffer already reached) |
+| Constrained Growing Spheres written by hand, DiCE-random from dice-ml, both with the same boxes and links | Baselines follow the same rules as BRACE | Growing Spheres rings now grow to the far corner of each box (the old cap of 6 is gone); DiCE uses the binary sparsity option and DiCE errors are counted |
 | 300 rejected test applicants per dataset | Same people for every method | `results/recourse/<dataset>_applicants.csv` |
 
-Before retraining, BRACE asks for larger changes than Wachter (2 to 5 times the cost) and covers fewer GMSC applicants (54% vs 69%), because all 11 models must approve. The payoff is measured in 05.
+Before retraining, BRACE asks for larger changes than the Wachter-style baseline (1.7 to 2.9 times the cost) and covers fewer HELOC applicants (65% vs 86%) and GMSC applicants (55% vs 69%), because all 11 models must approve. margin_only, with its own tuned lam, covers 90% and 70%.
 
 ### Experiments (05_experiments)
 | Decision | Reason |
@@ -158,30 +162,33 @@ Before retraining, BRACE asks for larger changes than Wachter (2 to 5 times the 
 | Overall success as the primary metric | Counts both failing to help someone and giving advice that breaks, as in the proposal |
 | Validity among found recommendations reported separately | Isolates how durable the advice is |
 | 95% t intervals over the 5 future models, paired differences for comparisons | Both methods face the same retrained models, so pairing removes model to model noise |
-| Matched cost test: brace_m0.5 vs margin_only | Their average costs are about equal, so any gain comes from the ensemble, not from bigger changes |
+| Cost budget curves | At budget b an applicant counts only if the recommendation costs at most b and the future model approves it, so every method faces the same effort limit | H2 uses the area under this curve (`results/05_budget_auc.csv`) |
+| Exploratory matched cost test kept as a secondary check | Similar average costs but different applicants served | Not used for H2 |
+| margin_only in the headline table | It is the strongest simple competitor and beats BRACE on GMSC overall success |
 | True default probability on the synthetic data | Checks that the advice makes applicants safer, not just that it fools the models |
 
 Results:
 
 | Hypothesis | Result |
 |---|---|
-| H1: BRACE beats Wachter and DiCE on overall success under new data | Holds on all 4 datasets |
-| H2: the ensemble helps at matched cost | Holds on HELOC only (1 of 4) |
-| H3: BRACE's lead is smaller under new data than under resample | Not supported |
+| H1: BRACE beats Wachter-style and DiCE-random on overall success under new data | Holds on all 4 datasets |
+| H2: the ensemble helps at an equal cost budget (BRACE vs margin_only, budget AUC) | Not supported (only the synthetic data, by +0.008) |
+| H3: BRACE's lead is smaller under new data than under resample | Not supported on the real datasets (holds only on the synthetic data) |
 
-Overall success under new data (BRACE vs Wachter vs DiCE): HELOC 0.90 vs 0.40 vs 0.51, GMSC 0.54 vs 0.41 vs 0.48, Lending Club 1.00 vs 0.52 vs 0.62, Synthetic medium shift 0.99 vs 0.66 vs 0.75. The last cell of 05 explains every finding in plain language for the report.
+Overall success under new data (BRACE vs margin only vs Wachter-style vs DiCE-random): HELOC 0.645 vs 0.739 vs 0.434 vs 0.294, GMSC 0.545 vs 0.652 vs 0.434 vs 0.475, Lending Club 0.989 vs 0.991 vs 0.571 vs 0.631, Synthetic medium shift 0.976 vs 0.968 vs 0.647 vs 0.751. Margin only matches or beats BRACE, and under an equal cost budget BRACE does not lead. The last cell of 05 explains every finding in plain language for the report.
 
 ### Figures (06_figures)
 | File | What it shows | Use |
 |---|---|---|
 | fig1_motivation.png | Decisions that change after retraining | Introduction |
-| fig2_overall_success.png | Overall success after retraining, BRACE vs baselines | Main result |
+| fig2_overall_success.png | Overall success after retraining, BRACE vs margin only and the baselines | Main result |
 | fig3_validity.png | Recommendations still approved after retraining | Main result |
 | fig4_cost_tradeoff.png | Cost against validity for each method | Price of robustness |
-| fig5_ablation.png | The 2 by 2 ablation | Ablation |
-| fig6_sensitivity.png | Effect of B and of the margin | Sensitivity |
+| fig5_ablation.png | The 2 by 2 ablation, overall success and validity | Ablation |
+| fig6_sensitivity.png | Effect of the number of bootstrap copies (0, 3, 5, 10) and of the margin | Sensitivity |
 | fig7_shift_size.png | Validity as the synthetic rule shifts | Sensitivity |
 | fig8_true_risk.png | True default risk after following the advice | Synthetic check |
+| fig9_cost_budget.png | Overall success when every applicant has the same cost budget | Fair comparison at equal effort |
 
 BRACE is blue in every figure. The colors were checked for color blind separation.
 
@@ -194,11 +201,12 @@ BRACE is blue in every figure. The colors were checked for color blind separatio
 5. Retraining changes decisions: 3% to 17% of test applicants get a different answer from a retrained model, and 1% to 8% go from approved to rejected.
 6. On the synthetic data, changed decisions grow with the shift: 3.7% (resample), 6.5% (small), 11.6% (medium), 16.6% (large).
 7. At least one of the 10 bootstrap copies disagrees with the deployed model on 11% (GMSC) to 29% (Lending Club) of applicants, which shows how unreliable a single model's answer is near the approval line.
-8. After retraining, 99% to 100% of BRACE's recommendations are still approved, against 43% to 69% for Wachter and 58% to 76% for DiCE.
-9. BRACE beats Wachter and DiCE on overall success on all four datasets.
-10. The price: BRACE asks for changes 2.4 to 5 times larger than Wachter's, and it helps fewer GMSC applicants (54% vs 69%).
-11. On the synthetic data, following BRACE's advice lowers the true chance of default from 34% to 6%, against 19% for Wachter.
-12. Three bootstrap copies and a margin of 0.5 to 1 give most of the benefit.
+8. After retraining on new data, 97.6% to 99.3% of BRACE's recommendations are still approved, against 51% to 66% for Wachter-style, 54% to 75% for DiCE-random, and 82% to 99% for margin only.
+9. BRACE beats Wachter-style and DiCE-random on overall success on all four datasets.
+10. A margin past the approval line is what keeps advice valid. With fairly tuned cost weights, margin only (no ensemble) matches or beats BRACE on overall success.
+11. The ensemble trades coverage for validity: HELOC coverage is 65% for BRACE against 90% for margin only.
+12. Under an equal cost budget, BRACE does not beat the simpler methods, so most of its robustness comes from asking for bigger changes (1.7 to 2.9 times Wachter-style's cost).
+13. On the synthetic data, under our own generator's rule, following BRACE's advice lowers the true chance of default from 34% to 8.0%, against 8.5% for margin only and 18.6% for Wachter-style.
 
 ## Course methods used so far
 
