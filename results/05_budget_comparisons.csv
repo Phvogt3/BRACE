@@ -1,0 +1,29 @@
+dataset,comparison,difference,result
+heloc,brace minus margin_only,"-0.063 [-0.077, -0.047]",margin_only better
+heloc,brace minus wachter,"-0.068 [-0.118, -0.016]",wachter better
+heloc,brace minus dice,"-0.014 [-0.047, +0.019]",no clear difference
+heloc,brace minus growing_spheres,"-0.090 [-0.141, -0.037]",growing_spheres better
+heloc,brace minus ensemble_only,"-0.069 [-0.089, -0.049]",ensemble_only better
+heloc,ensemble_only minus wachter,"+0.001 [-0.048, +0.048]",no clear difference
+heloc,ensemble_only minus margin_only,"+0.006 [-0.013, +0.027]",no clear difference
+gmsc,brace minus margin_only,"-0.052 [-0.064, -0.040]",margin_only better
+gmsc,brace minus wachter,"-0.041 [-0.072, -0.009]",wachter better
+gmsc,brace minus dice,"-0.067 [-0.098, -0.030]",dice better
+gmsc,brace minus growing_spheres,"-0.027 [-0.061, +0.009]",no clear difference
+gmsc,brace minus ensemble_only,"-0.074 [-0.093, -0.053]",ensemble_only better
+gmsc,ensemble_only minus wachter,"+0.033 [+0.002, +0.065]",ensemble_only better
+gmsc,ensemble_only minus margin_only,"+0.022 [+0.002, +0.041]",ensemble_only better
+lc,brace minus margin_only,"-0.027 [-0.035, -0.018]",margin_only better
+lc,brace minus wachter,"-0.107 [-0.143, -0.070]",wachter better
+lc,brace minus dice,"-0.085 [-0.119, -0.051]",dice better
+lc,brace minus growing_spheres,"-0.143 [-0.175, -0.109]",growing_spheres better
+lc,brace minus ensemble_only,"-0.194 [-0.223, -0.163]",ensemble_only better
+lc,ensemble_only minus wachter,"+0.087 [+0.048, +0.129]",ensemble_only better
+lc,ensemble_only minus margin_only,"+0.168 [+0.136, +0.198]",ensemble_only better
+synth,brace minus margin_only,"+0.018 [+0.003, +0.032]",brace better
+synth,brace minus wachter,"-0.079 [-0.123, -0.035]",wachter better
+synth,brace minus dice,"-0.126 [-0.164, -0.088]",dice better
+synth,brace minus growing_spheres,"+0.020 [-0.017, +0.055]",no clear difference
+synth,brace minus ensemble_only,"-0.101 [-0.135, -0.068]",ensemble_only better
+synth,ensemble_only minus wachter,"+0.022 [-0.007, +0.052]",no clear difference
+synth,ensemble_only minus margin_only,"+0.119 [+0.087, +0.153]",ensemble_only better

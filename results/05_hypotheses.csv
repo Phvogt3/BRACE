@@ -1,17 +1,17 @@
 hypothesis,dataset,comparison,scenario,difference,holds
-H1,heloc,brace minus wachter,added_data,+0.214 ± 0.109,True
-H1,heloc,brace minus dice,added_data,+0.354 ± 0.052,True
-H2,heloc,brace minus margin_only (budget AUC),added_data,-0.066 ± 0.011,False
-H3,heloc,gap on resample minus gap on new data,added_data,-0.071 ± 0.243,False
-H1,gmsc,brace minus wachter,added_data,+0.095 ± 0.033,True
-H1,gmsc,brace minus dice,added_data,+0.069 ± 0.043,True
-H2,gmsc,brace minus margin_only (budget AUC),added_data,-0.001 ± 0.006,False
-H3,gmsc,gap on resample minus gap on new data,added_data,+0.031 ± 0.068,False
-H1,lc,brace minus wachter,later_years,+0.421 ± 0.024,True
-H1,lc,brace minus dice,later_years,+0.363 ± 0.031,True
-H2,lc,brace minus margin_only (budget AUC),later_years,-0.002 ± 0.001,False
-H3,lc,gap on resample minus gap on new data,later_years,+0.011 ± 0.064,False
-H1,synth,brace minus wachter,shift_medium,+0.329 ± 0.010,True
-H1,synth,brace minus dice,shift_medium,+0.223 ± 0.009,True
-H2,synth,brace minus margin_only (budget AUC),shift_medium,+0.006 ± 0.002,True
-H3,synth,gap on resample minus gap on new data,shift_medium,+0.288 ± 0.071,True
+H1,heloc,brace minus wachter,added_data,"+0.179 [+0.083, +0.280]",True
+H1,heloc,brace minus dice,added_data,"+0.338 [+0.281, +0.391]",True
+H2,heloc,brace minus margin_only (budget area),added_data,"-0.063 [-0.077, -0.047]",False
+H3,heloc,gap on resample minus gap on new data,added_data,"-0.072 [-0.226, +0.069]",False
+H1,gmsc,brace minus wachter,added_data,"+0.147 [+0.098, +0.199]",True
+H1,gmsc,brace minus dice,added_data,"+0.077 [+0.036, +0.125]",True
+H2,gmsc,brace minus margin_only (budget area),added_data,"-0.052 [-0.064, -0.040]",False
+H3,gmsc,gap on resample minus gap on new data,added_data,"+0.043 [+0.001, +0.089]",True
+H1,lc,brace minus wachter,later_years,"+0.435 [+0.373, +0.497]",True
+H1,lc,brace minus dice,later_years,"+0.462 [+0.401, +0.519]",True
+H2,lc,brace minus margin_only (budget area),later_years,"-0.027 [-0.035, -0.018]",False
+H3,lc,gap on resample minus gap on new data,later_years,"+0.007 [-0.054, +0.065]",False
+H1,synth,brace minus wachter,shift_medium,"+0.343 [+0.289, +0.397]",True
+H1,synth,brace minus dice,shift_medium,"+0.243 [+0.197, +0.291]",True
+H2,synth,brace minus margin_only (budget area),shift_medium,"+0.018 [+0.003, +0.032]",True
+H3,synth,gap on resample minus gap on new data,shift_medium,"+0.154 [+0.088, +0.227]",True
